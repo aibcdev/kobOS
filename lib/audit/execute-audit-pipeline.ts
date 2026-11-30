@@ -197,6 +197,14 @@ export async function executeAuditPipeline(auditId: string, input: AuditPipeline
     await upsertSiteScanForAudit(auditId, payloadWithStage);
     await enqueuePostScanJobs(auditId, queueAsyncBrowserbase);
 
+    // Cold Email C waits for this audit: it quotes one of the restaurant's Google reviews with a drafted reply.
+    try {
+      const { redraftThreeThingsForAudit } = await import("@/lib/outbound/three-things-email");
+      await redraftThreeThingsForAudit(auditId);
+    } catch (redraftErr) {
+      console.warn("[audit] three-things redraft", redraftErr);
+    }
+
     // Bind live analysis steps + restaurant scores from available signals
     try {
       const { syncAnalysisProgressFromPayload, persistAnalysisPayload } = await import(

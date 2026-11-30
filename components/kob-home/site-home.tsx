@@ -26,10 +26,21 @@ const MORNING = [
     action: "Draft hours for 24–26 Dec",
     result: "Waiting for your yes",
   },
+] as const;
+
+/** The pitch, in the order guests notice: wrong hours, unanswered reviews, and the owner doing nothing but tap yes. */
+const THREE = [
   {
-    title: "Roma Foods invoice: mozzarella up 11% since last month.",
-    action: "Beta · when invoices are connected",
-    result: "A real price change. Not a made-up saving.",
+    title: "Wrong hours on Google",
+    line: "Every morning KOB checks your Google hours, holiday hours and details against your website, and drafts the fix when they disagree. No more guests at a locked door.",
+  },
+  {
+    title: "Reviews with no reply",
+    line: "Every Google review gets a reply drafted in your voice. Angry or sensitive ones always wait for you. No refunds offered, no fault admitted.",
+  },
+  {
+    title: "Done for you. You tap yes.",
+    line: "Two minutes before service. KOB copies the words and opens Google; you paste and post. Nothing goes out without your OK.",
   },
 ] as const;
 
@@ -106,15 +117,15 @@ export async function SiteHome() {
         <div className="relative mx-auto flex min-h-[88dvh] max-w-7xl flex-col justify-end px-5 pb-16 pt-32 sm:px-8 lg:justify-center lg:pb-24">
           <div className="max-w-xl text-paper">
             <p className="text-xs font-medium tracking-[0.14em] text-paper/75 uppercase">
-              Your restaurant&apos;s new manager
+              For independent restaurants and cafés
             </p>
             <h1 className="font-display mt-4 text-display font-medium tracking-[-0.05em] text-paper">
-              Every review answered. Every listing right. You just tap approve.
+              Your Google hours right. Every review answered. You just tap yes.
             </h1>
             <p className="mt-5 max-w-md text-lg text-paper/85">
-              KOB checks your Google listing, reviews and website every morning and drafts the replies
-              and fixes. You approve, tap once, and post. Nothing goes out without your OK. No new
-              website. No agency.
+              Guests check Google before they choose where to eat. KOB checks your listing and reviews
+              every morning and drafts the fixes and replies. Two minutes a day. No new website, no
+              agency, nothing goes out without your OK.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
@@ -133,6 +144,26 @@ export async function SiteHome() {
             <p className="mt-4 text-sm text-paper/75">{trial}. See what KOB finds in a few taps.</p>
           </div>
         </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+        <h2 className="font-display text-headline font-medium">Three things guests notice. Fixed every morning.</h2>
+        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+          {THREE.map((item, i) => (
+            <li key={item.title} className="rounded-[1.75rem] bg-cream p-6">
+              <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted">{i + 1}</p>
+              <h3 className="font-display mt-2 text-title font-medium">{item.title}</h3>
+              <p className="mt-3 text-ink">{item.line}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-6 text-ink">
+          {price.label} a month per location. {trial}.{" "}
+          <Link href="/onboard" className="underline underline-offset-2">
+            See what KOB finds for your restaurant
+          </Link>
+          .
+        </p>
       </section>
 
       <section id="watch" className="mx-auto max-w-3xl px-5 py-12 sm:px-8">
@@ -183,7 +214,7 @@ export async function SiteHome() {
             </li>
           ))}
         </ol>
-        <p className="mt-6 text-sm text-muted">Four things, ready before service. A few taps.</p>
+        <p className="mt-6 text-sm text-muted">Three things, ready before service. A few taps.</p>
       </section>
 
       <section id="how" className="border-t border-line bg-paper">
