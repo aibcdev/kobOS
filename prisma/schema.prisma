@@ -1213,6 +1213,8 @@ model AgentAction {
 enum OutboundEmailVariant {
   A
   B
+  /// "Three things": names one of the restaurant's own Google reviews and includes a reply ready to paste.
+  C
 
   @@schema("public")
 }

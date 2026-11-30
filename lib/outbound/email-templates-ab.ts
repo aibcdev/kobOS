@@ -7,21 +7,24 @@ export type OutboundAbDraft = {
   suggested_tone: string;
 };
 
-function senderName(): string {
+/** Email C before its audit finishes; lib/outbound/three-things-email.ts replaces it. */
+export const THREE_THINGS_PENDING = "three_things_pending";
+
+export function senderName(): string {
   return process.env.OUTBOUND_SENDER_NAME?.trim() || "Tim";
 }
 
-function complianceFooter(): string {
+export function complianceFooter(): string {
   return `\n\n—\nIf you'd rather not hear from us, reply "unsubscribe" and we won't follow up.`;
 }
 
-/** Stable 50/50 A/B from any string id (lead id preferred). */
+/** Stable three-way split (A / B / C) from any string id (lead id preferred). */
 export function assignOutboundEmailVariant(stableId: string): OutboundEmailVariant {
   let hash = 0;
   for (let i = 0; i < stableId.length; i++) {
     hash = (hash * 31 + stableId.charCodeAt(i)) >>> 0;
   }
-  return hash % 2 === 0 ? OutboundEmailVariant.A : OutboundEmailVariant.B;
+  return [OutboundEmailVariant.A, OutboundEmailVariant.B, OutboundEmailVariant.C][hash % 3];
 }
 
 function fillTemplateA(companyName: string, auditUrl: string): { subject: string; body: string } {
@@ -71,7 +74,10 @@ ${senderName()}`;
   return { subject, body };
 }
 
-/** Deterministic Email A / Email B — no LLM. */
+/**
+ * Deterministic Email A / B — no LLM. Email C needs the finished audit (lib/outbound/three-things-email.ts), so until
+ * then it carries B's words, marked "three_things_pending", and is rewritten when the audit completes.
+ */
 export function buildOutboundAbDraft(input: {
   stableId: string;
   companyName: string;
@@ -90,6 +96,7 @@ export function buildOutboundAbDraft(input: {
     variant,
     email_subject: filled.subject,
     message_body: filled.body.trim() + complianceFooter(),
-    suggested_tone: variant === OutboundEmailVariant.A ? "ab_template_a" : "ab_template_b",
+    suggested_tone:
+      variant === OutboundEmailVariant.A ? "ab_template_a" : variant === OutboundEmailVariant.C ? THREE_THINGS_PENDING : "ab_template_b",
   };
 }
