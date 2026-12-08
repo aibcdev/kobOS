@@ -39,7 +39,49 @@ function monthYear(publishTime: string | null): string | null {
   return Number.isFinite(t) ? new Date(t).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" }) : null;
 }
 
-export type ThreeThingsInput = { companyName: string; auditUrl: string; review: PlaceReview; reply: string };
+/**
+ * How the email ends. "trial" sends them to the free trial. "reply_yes" asks for a one-word reply and offers to do the
+ * first week by hand: an easier first step for a cold email sent from a normal inbox.
+ */
+export type ThreeThingsAsk = "trial" | "reply_yes";
+
+export type ThreeThingsInput = {
+  companyName: string;
+  auditUrl: string;
+  review: PlaceReview;
+  reply: string;
+  ask?: ThreeThingsAsk;
+  sender?: string;
+};
+
+function closing(ask: ThreeThingsAsk, auditUrl: string): string {
+  if (ask === "reply_yes") {
+    return `Want the rest done too? Reply "yes" and I'll write replies for this week's reviews and send them over, free. After that, KOB does it every morning and you just tap yes. Nothing goes out without your OK.
+
+Your full check is here: ${auditUrl}`;
+  }
+  return `That's what KOB does every morning: it checks your Google listing and reviews, drafts the replies and fixes, and you tap yes. Nothing goes out without your OK. No new website, no agency.
+
+${TRIAL_DAYS_FREE}, no card. Your full check is here: ${auditUrl}`;
+}
+
+/** The two short follow-ups for an email sent by hand: day 3 and day 7, as replies in the same thread. */
+export function threeThingsFollowUps(companyName: string, sender?: string): [string, string] {
+  const name = companyName.trim() || "your restaurant";
+  const from = sender?.trim() || senderName();
+  return [
+    `Hi,
+
+Did the reply below look right for ${name}? If you reply "yes", I'll write the rest of this week's for you, free.
+
+${from}`,
+    `Hi,
+
+Last one from me. If Google reviews aren't a priority right now, no problem at all. If they are, reply "yes" and I'll send this week's replies over.
+
+${from}`,
+  ];
+}
 
 export function buildThreeThingsEmail(input: ThreeThingsInput): { email_subject: string; message_body: string } {
   const name = input.companyName.trim() || "your restaurant";
@@ -51,7 +93,7 @@ export function buildThreeThingsEmail(input: ThreeThingsInput): { email_subject:
     : `${name}: a reply for one of your Google reviews`;
   const body = `Hi,
 
-This review is on ${name}'s Google listing (${review.rating} stars${when ? `, ${when}` : ""}):
+This review is on the Google listing for ${name} (${review.rating} ${review.rating === 1 ? "star" : "stars"}${when ? `, ${when}` : ""}):
 
 "${quoteExcerpt(review.text)}"
 
@@ -59,11 +101,9 @@ ${low ? "Guests read the replies to reviews like this before they book." : "Gues
 
 ${input.reply.trim()}
 
-That's what KOB does every morning: it checks your Google listing and reviews, drafts the replies and fixes, and you tap yes. Nothing goes out without your OK. No new website, no agency.
+${closing(input.ask ?? "trial", input.auditUrl)}
 
-${TRIAL_DAYS_FREE}, no card. Your full check is here: ${input.auditUrl}
-
-${senderName()}
+${input.sender?.trim() || senderName()}
 KOB`;
   return { email_subject: subject, message_body: body.trim() + complianceFooter() };
 }
