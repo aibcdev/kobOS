@@ -77,6 +77,7 @@
     "outbound:refill-ready": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-refill-ready.ts",
     "outbound:prep-next-100": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-prep-next-100.ts",
     "outbound:call-list": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-call-list.ts",
+    "outreach:pack": "dotenv -e .env -e .env.local -- npx tsx scripts/outreach-pack.ts",
     "outbound:sequence-sync": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-sequence-sync.ts",
     "outbound:sequence-mark": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-sequence-mark.ts",
     "outbound:pool": "dotenv -e .env -e .env.local -- npx tsx scripts/outbound-pool-status.ts",

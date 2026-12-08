@@ -70,3 +70,6 @@ combined.log
 
 # Per-prospect Google health checks (prospect data, keep local)
 /tmp/health-checks/
+
+# Hand-sent outreach packs hold contact emails
+/downloads/outreach/

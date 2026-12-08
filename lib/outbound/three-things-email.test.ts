@@ -43,6 +43,7 @@ describe("buildThreeThingsEmail", () => {
     expect(body.indexOf('"The pizza was cold')).toBeGreaterThan(0);
     expect(body.indexOf("here's a reply you can paste in")).toBeGreaterThan(body.indexOf('"The pizza'));
     expect(body.indexOf("7 days free, no card")).toBeGreaterThan(body.indexOf("The Bella Napoli team"));
+    expect(body).toContain("Google listing for Bella Napoli (2 stars, November 2026)");
     expect(body).toContain("https://trykob.com/audit/bella-napoli");
     expect(body).toContain('reply "unsubscribe"');
   });
