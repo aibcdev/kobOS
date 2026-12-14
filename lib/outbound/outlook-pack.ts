@@ -17,10 +17,15 @@ const GENERIC_LOCAL_PARTS = new Set([
 
 /** Chains and franchises (and shops) slip into the prospect list with no location count; an owner can't say yes. */
 const CHAIN_NAME =
-  /\b(wingstop|boojum|barburrito|joe ?& ?the ?juice|londis|coconut tree|harper[’']s steakhouse|nando[’']?s|greggs|subway|costa|starbucks|pizza hut|domino[’']?s|kfc|mcdonald[’']?s|burger king|five guys|wagamama|leon|pret|itsu|tortilla|german doner kebab|chopstix|papa john[’']?s|creams|taco bell|popeyes|wendy[’']?s|tim hortons|caff[eè] nero|spar|co-?op|tesco|sainsbury[’']?s|premier|wimpy|frankie & benny[’']?s|zizzi|prezzo|pizza express|bella italia|toby carvery|harvester|slim chickens|chicken george|dirty bones|honest burgers|gbk|byron|las iguanas|turtle bay|wahaca|dishoom|franco manca|rosa[’']?s thai)\b/i;
+  /\b(wingstop|boojum|barburrito|joe ?& ?the ?juice|londis|coconut tree|harper[’']s steakhouse|nando[’']?s|greggs|subway|costa|starbucks|pizza hut|domino[’']?s|kfc|mcdonald[’']?s|burger king|five guys|wagamama|leon|pret|itsu|tortilla|german doner kebab|chopstix|papa john[’']?s|creams|taco bell|popeyes|wendy[’']?s|tim hortons|caff[eè] nero|spar|co-?op|tesco|sainsbury[’']?s|premier|wimpy|frankie & benny[’']?s|zizzi|prezzo|pizza express|bella italia|toby carvery|harvester|slim chickens|chicken george|dirty bones|honest burgers|gbk|byron|las iguanas|turtle bay|wahaca|dishoom|franco manca|rosa[’']?s thai|miss millie[’']?s|morley[’']?s|chicken cottage|german donner|subway)\b/i;
 
 export function looksLikeChain(name: string): boolean {
   return CHAIN_NAME.test(name);
+}
+
+/** The same restaurant under two lead records: name and city, letters and digits only. */
+export function packKey(name: string, city: string): string {
+  return `${name.toLowerCase().replace(/[^a-z0-9]/g, "")}|${city.toLowerCase().trim()}`;
 }
 
 export function emailKind(email: string): "named" | "shared" {
@@ -78,7 +83,7 @@ export function pickForPack(candidates: PackCandidate[], opts: PackOptions): Pac
     if (opts.freshOnly && c.previouslyEmailed) continue;
     const review = lowRecentReview(c.reviews, now, opts.maxReviewStars, opts.recentDays);
     if (!review) continue;
-    const nameKey = `${c.name.toLowerCase().replace(/[^a-z0-9]/g, "")}|${c.city.toLowerCase()}`;
+    const nameKey = packKey(c.name, c.city);
     if (seenName.has(nameKey)) continue;
     seen.add(email);
     seenName.add(nameKey);

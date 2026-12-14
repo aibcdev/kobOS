@@ -340,7 +340,7 @@ function compactPlaceName(s: string): string {
     .replace(/[^a-z0-9]+/g, "");
 }
 
-function placeNameMatches(candidate: string | undefined, expected: string): boolean {
+export function placeNameMatches(candidate: string | undefined, expected: string): boolean {
   const a = compactPlaceName(candidate ?? "");
   const b = compactPlaceName(expected);
   if (!a || !b) return false;
