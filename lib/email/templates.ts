@@ -36,7 +36,7 @@ ${blocks
   return { subject: title, html, text };
 }
 
-export type Links = { app: string; billing: string; action: (id: string) => string; reviews: string; connections: string };
+export type Links = { app: string; billing: string; action: (id: string) => string; reviews: string; connections: string; notes: string };
 
 export function links(appUrl: string, restaurantId: string): Links {
   const base = appUrl.replace(/\/$/, "");
@@ -47,6 +47,7 @@ export function links(appUrl: string, restaurantId: string): Links {
     action: (id) => `${base}/app/actions/${encodeURIComponent(id)}${r}`,
     reviews: `${base}/app/reviews${r}`,
     connections: `${base}/app/settings/connections${r}`,
+    notes: `${base}/app/notes${r}`,
   };
 }
 
@@ -65,10 +66,17 @@ export function dailyBriefEmail(p: {
   needToKnow: string[];
   approvals: { id: string; title: string }[];
   tasks: string[];
+  /** Jobs still open from the closing notes. */
+  notes?: string[];
   links: Links;
 }): Email {
+  const notes = p.notes ?? [];
   const blocks: Block[] = [{ kind: "p", text: p.greeting }];
   if (p.needToKnow.length) blocks.push({ kind: "list", items: p.needToKnow.map((t) => ({ text: t })) });
+  if (notes.length) {
+    blocks.push({ kind: "p", text: "Still open from your closing notes:" });
+    blocks.push({ kind: "list", items: notes.slice(0, 8).map((t) => ({ text: t, href: p.links.notes })) });
+  }
   if (p.approvals.length) {
     blocks.push({ kind: "p", text: `Ready for your yes (${p.approvals.length}):` });
     blocks.push({ kind: "list", items: p.approvals.slice(0, 8).map((a) => ({ text: a.title, href: p.links.action(a.id) })) });
@@ -78,7 +86,7 @@ export function dailyBriefEmail(p: {
     blocks.push({ kind: "list", items: p.tasks.slice(0, 6).map((t) => ({ text: t })) });
   }
   blocks.push({ kind: "button", text: "Open today's list", href: p.links.app });
-  const count = p.approvals.length + p.tasks.length;
+  const count = notes.length + p.approvals.length + p.tasks.length;
   const e = render(`${p.name}: ${count} thing${count === 1 ? "" : "s"} for you today`, blocks);
   return e;
 }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PostCard } from "@/components/actions/post-card";
+import { ClosingNotesToday } from "@/components/closing-notes/today-card";
 import { ApprovalCard } from "@/components/kob-talk/cards/approval-card";
 import type { ActionView } from "@/lib/agent/access";
 import type { ChiefOfStaffTaskDto, TodayBriefPayload } from "@/lib/chief-of-staff/types";
@@ -32,6 +33,7 @@ export function TodayHome({
   const [pending, setPending] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [replies, setReplies] = useState<ActionView[]>([]);
+  const [openNotes, setOpenNotes] = useState(0);
 
   // Google connection: until it's connected, the first thing Today asks for is the listing (skippable).
   const [google, setGoogle] = useState<{ state: string; href: string | null } | null>(null);
@@ -121,7 +123,7 @@ export function TodayHome({
   );
   const repliesWaiting = replies.filter((a) => a.status === "AWAITING_APPROVAL").length;
   const readyToPost = replies.filter((a) => a.assist && a.status === "APPROVED").length;
-  const remaining = shown.filter((t) => !outcomes[t.id]).length + repliesWaiting;
+  const remaining = shown.filter((t) => !outcomes[t.id]).length + repliesWaiting + openNotes;
   const approvedToday = brief
     ? brief.tasks.filter((t) => t.status === "APPROVED").length +
       Object.values(outcomes).filter((o) => o.kind === "approved").length
@@ -168,6 +170,8 @@ export function TodayHome({
               : "You're done for today"}
         </h1>
       </div>
+
+      <ClosingNotesToday restaurantId={restaurant.id} onOpenCount={setOpenNotes} />
 
       {audit ? (
         <article className="rounded-3xl border border-line bg-paper p-5">
