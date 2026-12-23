@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     "How KOB collects, uses, and protects personal data for the restaurant manager on trykob.com.",
 };
 
-const UPDATED = "17 September 2026";
+const UPDATED = "23 December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -49,6 +49,11 @@ export default function PrivacyPage() {
             <strong>Restaurant operations</strong> — public listing and website data, invoices and supplier lines you
             send or connect, house rules, messages with KOB, and (when you connect them) POS or
             reservation records.
+          </li>
+          <li>
+            <strong>Closing notes</strong> — the words of notes you speak or type at the end of the day, and the jobs KOB
+            sorts from them, which can include names of your team. Your browser turns speech into text (some browsers use
+            Google or Apple to do this); KOB does not receive or keep the recording. You can delete a note at any time.
           </li>
           <li>
             <strong>Future voice / phone (not live today)</strong> — if KOB Phone launches: call audio, transcripts,

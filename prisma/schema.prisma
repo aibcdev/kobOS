@@ -532,6 +532,8 @@ model Restaurant {
   roiWeeks              RoiWeek[]
   usageEvents           UsageEvent[]
   ownerEmails           OwnerEmail[]
+  closingNotes          ClosingNote[]
+  closingNoteItems      ClosingNoteItem[]
 
   @@index([organizationId])
   @@index([billingStatus, trialEndsAt])
@@ -2332,5 +2334,50 @@ model OwnerEmail {
   restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
 
   @@index([restaurantId, kind, sentAt])
+  @@schema("public")
+}
+
+/// What the owner said at the end of the day (text only; KOB never receives the recording).
+model ClosingNote {
+  id              String            @id
+  restaurantId    String
+  createdByUserId String
+  text            String
+  /// "model" or "rules" (when the language service was unavailable).
+  sortedBy        String
+  createdAt       DateTime          @default(now())
+  restaurant      Restaurant        @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  items           ClosingNoteItem[]
+
+  @@index([restaurantId, createdAt])
+  @@schema("public")
+}
+
+/// One job sorted out of a closing note.
+model ClosingNoteItem {
+  id           String      @id @default(cuid())
+  noteId       String
+  restaurantId String
+  /// ORDER, FIX, STAFF, GUEST or REMINDER (lib/closing-notes/types.ts).
+  kind         String
+  title        String
+  /// The owner's own words this came from.
+  quote        String
+  /// Lower-case subject used to spot repeats, e.g. "fryer".
+  topic        String
+  /// Message ready to send, when someone else needs to know.
+  message      String?
+  dueOn        DateTime?   @db.Date
+  position     Int
+  /// OPEN, DONE or DROPPED.
+  status       String      @default("OPEN")
+  closedAt     DateTime?
+  createdAt    DateTime    @default(now())
+  note         ClosingNote @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@index([noteId])
+  @@index([restaurantId, status, createdAt])
+  @@index([restaurantId, topic, createdAt])
   @@schema("public")
 }
